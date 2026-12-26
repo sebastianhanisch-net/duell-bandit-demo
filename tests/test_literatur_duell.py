@@ -1,4 +1,4 @@
-"""Aussagen der Quelle, die an Messungen geprüft werden können: Yue, Broder, Kleinberg, Joachims, „The K-armed Dueling Bandits Problem“, COLT 2009 (nur diese Fassung gelesen).
+"""Aussagen der Quelle, die an Messungen geprüft werden können: Yue, Broder, Kleinberg, Joachims, „The K-armed Dueling Bandits Problem“, COLT 2009 (Grundlage ist diese Fassung).
 
 Die O-Schranken (Sätze 1, 2, 4) haben unbekannte Konstanten und werden nicht geprüft."""
 

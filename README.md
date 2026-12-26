@@ -21,7 +21,7 @@ Gibt es keinen Besten, ist der Regret der Quelle nicht definiert, und der Filter
 * **Regret (Quelle, Gl. 1):** jeder Platz eines Duells mit Station *j* kostet ε(b*, j) = P(b* schlägt j) − 1/2; *b\** ist der Condorcet-Gewinner (schlägt jede andere mit mehr als 1/2). Ohne Gewinner nicht definiert.
   Dann zeigt die Demo **R_max** (eigene Größe): den Abstand zur besten festen Station.
 * **Interleaved Filter 1 und 2:** nach Algorithmus 2 und 3 der Quelle mit δ = 1/(*TK*²) und Breite √(ln(1/δ)/*n*); danach spielt der Kandidat gegen sich selbst. Der Horizont *T* ist eine Eingabe des Verfahrens.
-* **Duell-UCB (eigener Entwurf, ohne Beleg):** obere Grenzen *U* = min(1, Quote + √(ln *t*/*n*)); Kandidat gleichverteilt aus den Stationen, deren Grenzen gegen alle anderen mindestens 1/2 sind (gibt es keine, aus allen);
+* **Duell-UCB (eigene Fassung im Aufbau von RUCB, siehe Quellen):** obere Grenzen *U* = min(1, Quote + √(ln *t*/*n*)); Kandidat gleichverteilt aus den Stationen, deren Grenzen gegen alle anderen mindestens 1/2 sind (gibt es keine, aus allen);
   Herausforderer mit der höchsten Grenze gegen ihn (Gleichstand zufällig); liegt diese unter 1/2, spielt der Kandidat gegen sich selbst.
 * **Zufallspaare:** zwei unabhängig gleichverteilte Stationen je Duell (lernt nichts).
 
@@ -53,11 +53,13 @@ Die Zahlen stammen aus `tests/test_claims.py` (liest die Tabelle und rechnet Sti
 | Hängt der Filter an der Reihenfolge der Stationen? | Leicht: IF2 bei *K* = 16 kostet 1332 mit dem Gewinner vorn und 1627 mit dem Gewinner hinten (ohne Mischen, 100 Läufe); die Steigung bleibt „etwa proportional“ (IF2 0,97 und 1,07, IF1 1,00 und 1,12), richtig sind alle Läufe. |
 | Von Hand (2 Stationen, A gewinnt immer, *T* = 100) | ln(1/δ) = ln 400, Entscheidung bei Breite unter 1/2, also nach 24 Duellen: **Regret 12**, danach 0; bei beiden Startkandidaten und beiden Filtern. |
 
-## Quelle
+## Quellen
 
-Yue, Broder, Kleinberg, Joachims, „The K-armed Dueling Bandits Problem“, **nur in der Fassung der Konferenz COLT 2009 gelesen** (Abschnitte 3 bis 5; die Zeitschriftenfassung von 2012 nicht). Annahmen: Totalordnung, starke stochastische Transitivität, stochastische Dreiecksungleichung; Bradley-Terry erfüllt sie.
-Satz 1: E[R_T] = O((K log K/ε₁₂) log T) für IF1; Satz 2: E[R_T] = O((K/ε₁₂) log T) für IF2; Satz 4: untere Schranke Ω((K/ε) log T) im schlechtesten Fall über eine Familie von Instanzen (die Schreibweise von ε ist im Text uneinheitlich). Die Konstanten dieser Sätze sind unbekannt, die Beweise wurden nicht durchgearbeitet.
-**Ungelesen:** RUCB und andere Condorcet-Verfahren, Copeland-Regret, Ailon et al. Das Duell-UCB dieser Demo ist ein **eigener Entwurf** in der Art von RUCB und trägt keinen Beleg.
+Yue, Broder, Kleinberg, Joachims, [„The K-armed Dueling Bandits Problem“](https://www.cs.cornell.edu/people/tj/publications/yue_etal_09a.pdf), Konferenzfassung COLT 2009 (Grundlage hier: Abschnitte 3 bis 5). Mit „der Quelle“ ist in dieser README diese Arbeit gemeint. Annahmen: Totalordnung, starke stochastische Transitivität, stochastische Dreiecksungleichung; Bradley-Terry erfüllt sie.
+Satz 1: E[R_T] = O((K log K/ε₁₂) log T) für IF1; Satz 2: E[R_T] = O((K/ε₁₂) log T) für IF2; Satz 4: untere Schranke Ω((K/ε) log T) im schlechtesten Fall über eine Familie von Instanzen (die Schreibweise von ε ist im Text uneinheitlich). Die Konstanten dieser Sätze sind unbekannt, die Beweise wurden hier nicht nachgeprüft.
+
+Zoghi, Whiteson, Munos, de Rijke, „Relative Upper Confidence Bound for the K-Armed Dueling Bandit Problem“ (RUCB), [ICML 2014](https://proceedings.mlr.press/v32/zoghi14.html) und [arXiv 1312.3393v2](https://arxiv.org/abs/1312.3393v2). Das Duell-UCB dieser Demo folgt im Aufbau Algorithmus 1 der arXiv-Fassung: ein Kandidat, dessen obere Grenzen gegen alle mindestens 1/2 sind, dann der Herausforderer mit der größten oberen Grenze gegen ihn. Es ist aber eine eigene Fassung: die Grenzen sind bei 1 abgeschnitten (in der Arbeit nicht), der Kandidat wird gleichverteilt aus den zulässigen gezogen (arXiv: beliebig), Gleichstände entscheidet der Zufall, α ist fest 1.
+Die Arbeit beweist ihre Schranke mit hoher Wahrscheinlichkeit für α > 1/2 (arXiv Theorem 2) und die für den Erwartungswert für α > 1 (Theorem 3); für die hier abgewandelte Fassung ist keine Schranke geprüft. Die ICML-Fassung zieht zusätzlich den zuletzt einzigen zulässigen Arm mit Wahrscheinlichkeit 1/2 als Kandidaten; das macht die Demo nicht.
 
 ## Ehrliche Grenzen
 
@@ -92,7 +94,7 @@ Die Suite hat 197 Tests (`pytest --collect-only -q tests`).
 
 ## Bewusst nicht umgesetzt
 
-* **RUCB und andere Condorcet- oder Copeland-Verfahren** (nicht gelesen).
+* **RUCB in der Form der Arbeit** (ohne Abschneiden, mit wählbarem α > 1/2, in der ICML-Fassung mit gemerktem Favoriten) und **Verfahren für Copeland-Sieger** (wenn es keinen Condorcet-Gewinner gibt).
 * **Kontextabhängige Duelle** (andere Stücke der Reihe behandeln Kontext ohne Duelle).
 * **PDF-Export:** nicht vorhanden.
 

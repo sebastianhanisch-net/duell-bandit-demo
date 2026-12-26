@@ -67,7 +67,7 @@ with st.expander("So ist die Demo aufgebaut", expanded=True):
         """
 1. **Welt:** eine Matrix von Siegwahrscheinlichkeiten. Bei **Bradley-Terry** hat jede Station eine Stärke, die stärkere gewinnt häufiger (Abstand einstellbar). Dazu drei Welten mit **Zyklen** (im Kreis schlägt jede die nächste); in der ersten liegt der Kreis nur unter den übrigen, A schlägt dort alle.
 2. **Regret:** Der beste Arm ist der **Condorcet-Gewinner**, der jeden anderen mit mehr als 50 % schlägt. Jeder Platz in einem Duell kostet seinen Nachteil gegen diesen Gewinner; ein Duell hat zwei Plätze, auch „Gewinner gegen sich selbst“ (kostet nichts).
-3. **Verfahren:** **Interleaved Filter 1 und 2** (Yue et al.), ein **Duell-UCB** (eigener Entwurf, kein Verfahren der Literatur) und **Zufallspaare** als Maßstab, der nichts lernt.
+3. **Verfahren:** **Interleaved Filter 1 und 2** (Yue et al.), ein **Duell-UCB** (eigene Fassung im Aufbau von RUCB, nicht RUCB selbst) und **Zufallspaare** als Maßstab, der nichts lernt.
 
 *Nicht verwechseln mit* [Aktives Ranking](https://sebastianhanisch-aktives-ranking-demo.streamlit.app/): dort gibt es ein festes Budget an Partien, Ziel ist die **ganze Rangfolge**, und kein Regret. Hier kostet **jedes Duell** sofort, das Ziel ist, den Besten zu spielen, nicht die Ordnung zu kennen.
         """
@@ -302,7 +302,7 @@ st.markdown("---")
 st.subheader("🔧 Zwei Lehren aus dem eigenen Duell-UCB")
 st.markdown(
     """
-Das Duell-UCB ist **eigener Entwurf** (in der Art von RUCB; die Arbeit dazu ist hier **nicht gelesen**). Es wählt zufällig einen **Kandidaten** (eine Station, die nach ihren oberen Grenzen gegen jede
+Das Duell-UCB ist eine **eigene Fassung** im Aufbau von [RUCB](https://arxiv.org/abs/1312.3393v2) (Zoghi, Whiteson, Munos, de Rijke; Algorithmus 1), aber mit eigenen Details: Grenzen bei 1 abgeschnitten, α = 1, Kandidat gleichverteilt, Gleichstände zufällig. Es wählt zufällig einen **Kandidaten** (eine Station, die nach ihren oberen Grenzen gegen jede
 noch gewinnen könnte), dazu den Herausforderer mit der höchsten oberen Grenze gegen ihn. Zwei Kleinigkeiten ändern sein Verhalten stark.
 """
 )
@@ -378,14 +378,15 @@ with st.expander("📐 Mathematische Formulierung"):
 $$R_T = \sum_{t=1}^{T} \big[\epsilon(b^*, b_1^{(t)}) + \epsilon(b^*, b_2^{(t)})\big],$$
 wobei $b^*$ der beste Arm ist (hier: der Condorcet-Gewinner).
 
-**Annahmen der Quelle** (Yue, Broder, Kleinberg, Joachims, COLT 2009, nur diese Fassung gelesen): eine Totalordnung $\succ$ und für $b_i \succ b_j \succ b_k$
+**Annahmen der Quelle** ([Yue, Broder, Kleinberg, Joachims, COLT 2009](https://www.cs.cornell.edu/people/tj/publications/yue_etal_09a.pdf)): eine Totalordnung $\succ$ und für $b_i \succ b_j \succ b_k$
 $$\text{(3)}\ \ \epsilon_{i,k} \ge \max\{\epsilon_{i,j}, \epsilon_{j,k}\}, \qquad \text{(4)}\ \ \epsilon_{i,k} \le \epsilon_{i,j} + \epsilon_{j,k}.$$
 Bradley-Terry erfüllt beide. **Algorithmus 2 und 3 (IF1, IF2):** Kandidat $\hat b$ gegen alle verbliebenen Arme im Wechsel; Intervall $\hat P \pm c_n$, $c_n = \sqrt{\ln(1/\delta)/n}$, $\delta = 1/(TK^2)$. Arme, die laut Intervall unterlegen sind, scheiden aus;
 ein Arm, der $\hat b$ laut Intervall schlägt, wird neuer Kandidat (IF2 wirft dabei auch die empirisch unterlegenen hinaus). Bleibt keiner, spielt man $(\hat b, \hat b)$.
 **Satz 1:** $E[R_T] = O\big(\tfrac{K \log K}{\epsilon_{1,2}} \log T\big)$ für IF1, **Satz 2:** $E[R_T] = O\big(\tfrac{K}{\epsilon_{1,2}} \log T\big)$ für IF2, **Satz 4:** untere Schranke $\Omega\big(\tfrac{K}{\epsilon}\log T\big)$: Für jedes Verfahren gibt es eine Instanz aus der dort gebauten Familie, auf der es so viel zahlt (die Schreibweise von $\epsilon$ ist im Text uneinheitlich). Diese Sätze gelten nur unter (3) und (4) und wurden hier nicht nachbewiesen.
 
-**Duell-UCB (eigener Entwurf, ohne Beleg).** $U_{ij} = \min\big(1, \hat p_{ij} + \sqrt{\ln t / n_{ij}}\big)$ (ohne Duelle 1), $U_{ii} = \tfrac12$. Kandidaten: Arme mit $U_{ij} \ge \tfrac12$ gegen alle $j$ (gibt es keinen, alle); Kandidat $c$ gleichverteilt daraus, Herausforderer $d = \arg\max_{j \ne c} U_{jc}$
+**Duell-UCB (eigene Fassung im Aufbau von RUCB).** $U_{ij} = \min\big(1, \hat p_{ij} + \sqrt{\ln t / n_{ij}}\big)$ (ohne Duelle 1), $U_{ii} = \tfrac12$. Kandidaten: Arme mit $U_{ij} \ge \tfrac12$ gegen alle $j$ (gibt es keinen, alle); Kandidat $c$ gleichverteilt daraus, Herausforderer $d = \arg\max_{j \ne c} U_{jc}$
 (Gleichstand zufällig); ist $U_{dc} < \tfrac12$, spielt $c$ gegen sich selbst.
+Anders als in [RUCB](https://proceedings.mlr.press/v32/zoghi14.html) (Zoghi u. a., ICML 2014) sind die Grenzen bei 1 abgeschnitten, und es gibt keine gemerkte Menge früherer Favoriten; die Regret-Schranken der Arbeit sind für diese Fassung nicht geprüft.
 
 **R_max (eigene Größe).** $\max_i \sum_t [\epsilon(i, b_1^{(t)}) + \epsilon(i, b_2^{(t)})]$; bei Bradley-Terry gleich dem starken Regret. Ohne Gewinner ist der Regret der Quelle nicht definiert.
         """

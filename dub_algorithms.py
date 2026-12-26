@@ -176,7 +176,8 @@ def _duell_ucb_einzeln(p, t_max, seed, lauf, punkte, selbstduell, index, mischen
 
 
 def duell_ucb(p, t_max, seed, laeufe=(0,), punkte=None, selbstduell=True, gleichstand="zufall", mischen=True, paare=False):
-    """Duell-UCB für mehrere Läufe parallel (eigener Entwurf in der Art von RUCB, ohne Beleg).
+    """Duell-UCB für mehrere Läufe parallel: eigene Fassung im Aufbau von RUCB (Zoghi u. a., arXiv 1312.3393v2, Algorithmus 1). Anders als dort: Grenzen bei 1
+    abgeschnitten, Kandidat gleichverteilt, Gleichstände zufällig, alpha = ALPHA = 1 (deren Theorem 3 verlangt alpha > 1).
 
     Obergrenze U[i, j] = min(1, Siegquote + sqrt(alpha * ln t / n_ij)), ohne Duelle 1; Diagonale 1/2. Kandidaten sind die Arme, deren Obergrenze gegen jeden mindestens 1/2 ist
     (gibt es keinen, alle); der Kandidat c wird gleichverteilt daraus gezogen. Herausforderer d ist das größte U[j, c] mit j != c (Gleichstand zufällig). Liegt selbst
