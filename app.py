@@ -62,6 +62,19 @@ ein **🧮 Beispiel von Hand**, **🚧 Wo die Annahmen enden** und **📐 Mathem
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/besten-per-duell-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Welche Ladestation gefällt den Fahrern am besten? Eine Note gibt hier niemand. Ein Fahrer probiert zwei Stationen und sagt nur, welche ihm besser gefallen hat. So ein Vergleich heißt **Duell**. Jede schwächere Station in einem Duell kostet etwas. Ein bekanntes Verfahren lässt deshalb eine Station als Titelverteidiger reihum gegen die übrigen antreten: Wer klar verliert, scheidet aus, wer klar gewinnt, übernimmt den Titel.
+
+Die Demo vergleicht dieses Verfahren mit einem selbst entworfenen und mit zufälligen Paaren. Sie zeigt auch, was geschieht, wenn sich die Vorlieben im Kreis drehen und es gar keine beste Station gibt: In den Messungen mit vielen Duellen legte sich das Verfahren trotzdem auf eine fest.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/besten-per-duell-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So ist die Demo aufgebaut", expanded=True):
     st.markdown(
         """
@@ -371,6 +384,27 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/besten-per-duell-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $K$ Stationen und unbekannte Siegwahrscheinlichkeiten im Vergleich zu zweit. In jeder von $T$ Runden wählt man ein Paar und sieht nur, welche Station gewinnt. Gesucht ist eine Wahlregel, die möglichst wenig Regret sammelt, also möglichst selten schwächere Stationen antreten lässt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $K$, $T$ | Zahl der Stationen bzw. der Duelle |
+| $P(b > b')$, $\epsilon(b, b')$ | Wahrscheinlichkeit, dass $b$ gegen $b'$ gewinnt, und ihr Vorsprung über einem Halb |
+| $b^*$ | beste Station: schlägt jede andere öfter als sie verliert (Condorcet-Gewinner) |
+| $b_1^{(t)}$, $b_2^{(t)}$ | die beiden Stationen des Duells in Runde $t$ |
+| $R_T$ | Regret: Summe der Nachteile beider Plätze gegenüber der besten Station über $T$ Duelle |
+| $\epsilon_{1,2}$ | Vorsprung der besten vor der zweitbesten Station |
+| $c_n$, $\delta$ | halbe Breite des Konfidenzintervalls nach $n$ Duellen eines Paars und zugelassene Fehlerwahrscheinlichkeit |
+| $U_{ij}$, $n_{ij}$ | obere Grenze des Duell-UCB für „$i$ schlägt $j$“ und Zahl der Duelle dieses Paars |
+| $R_{\max}$ | Abstand zur besten festen Station, wenn es keine beste nach Condorcet gibt |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/besten-per-duell-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** $K$ Arme (Stationen) und unbekannte Siegwahrscheinlichkeiten $P(b > b') = \tfrac12 + \epsilon(b, b')$, stationär. In jeder Runde wählt man ein Paar (auch zweimal dieselbe Station). Gesucht ist eine Wahlregel mit kleinem
